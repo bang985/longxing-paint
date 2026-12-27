@@ -4,11 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#17252e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
 <title>风过龙兴 · 校园颜料诗</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;overflow:hidden;user-select:none;background:#0f171d;color:#fffdf5;font-family:"Microsoft YaHei","PingFang SC",sans-serif;touch-action:none;--sw:clamp(22px,4.4vw,95px);--sh:clamp(24px,5vh,75px);--serif:"STSong","SimSun",serif;--brush:"STXingkai","STKaiti","KaiTi",serif}
-body,canvas,#vignette,#overlay,#wait{width:100%;height:100%;position:fixed;inset:0}
+body{width:100%;height:100%;position:fixed;inset:0}
+#stage{position:absolute;top:0;left:0;width:var(--viewW,100%);height:var(--viewH,100%);overflow:hidden;transform-origin:0 0}
+.turned #stage{transform:translateX(var(--viewH)) rotate(90deg)}
+canvas,#vignette,#overlay,#wait{width:100%;height:100%;position:absolute;inset:0}
 canvas{display:block;outline:none}
 button{appearance:none;background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
 svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -21,6 +28,9 @@ button:hover,button:focus-visible{color:#ffda91}
 #toolbox{display:flex;gap:14px;position:absolute;right:var(--sw);top:var(--sh);z-index:8}
 #toolbox button{width:40px;height:40px;background:#15202c52;border-radius:50%;backdrop-filter:blur(10px);border:1px solid #f7faff52;transition:background .2s}
 #toolbox button:hover{background:#14242fde}
+#toolbox #graphics{border-radius:26px;width:auto;min-width:76px;padding:0 14px;font-size:14px;letter-spacing:.06em;gap:9px}
+#toolbox #graphics:after{content:"";width:6px;height:6px;transform:rotate(45deg) translateY(-2px);border:solid currentColor;border-width:0 1.4px 1.4px 0}
+#intro[hidden]~#toolbox #graphics{display:none}
 #intro{position:absolute;inset:0;background:linear-gradient(318deg,#101c29b5,transparent 38%);display:flex;align-items:end;justify-content:end;padding:0 var(--sw) 7vh}
 #letter{display:flex;flex-direction:column;align-items:flex-end;animation:fade 1.15s ease-out}
 #brand{display:flex;align-items:center;font:normal clamp(57px,7.4vw,146px)/1.18 var(--brush);letter-spacing:.015em;color:#fffdf5;filter:drop-shadow(0 3px 13px #12181b55);margin:0 0 1.1vh}
@@ -80,19 +90,27 @@ body{touch-action:manipulation}
  #poem{font-size:15px;line-height:1.65}#menu h2{font-size:32px;margin-bottom:8px}
  #menu{justify-content:safe center}#swatches button{width:21px;height:21px}#swatches{margin-top:9px}
 }
-@media(max-aspect-ratio:1/1){#intro{padding-bottom:14vh}#goal p{max-width:47vw}#brand{font-size:15vw}#letter{margin-right:4vw}#vignette{background:linear-gradient(#14203645,transparent 25%,transparent 60%,#0c1728ac)}#guide{display:none}}
+@media(max-aspect-ratio:1/1){body:not(.touchMode) #intro{padding-bottom:14vh}body:not(.touchMode) #goal p{max-width:47vw}body:not(.touchMode) #brand{font-size:15vw}body:not(.touchMode) #letter{margin-right:4vw}body:not(.touchMode) #vignette{background:linear-gradient(#14203645,transparent 25%,transparent 60%,#0c1728ac)}#guide{display:none}}
 .touchMode{
- --lt:calc(env(safe-area-inset-left,0px) + clamp(14px,3vw,36px));
- --rt:calc(env(safe-area-inset-right,0px) + clamp(14px,3vw,36px));
- --tp:calc(env(safe-area-inset-top,0px) + clamp(10px,2vh,20px));
- --bt:calc(env(safe-area-inset-bottom,0px) + 9px);
- --row:calc(var(--bt) + clamp(17px,6vh,42px));
- --joy:clamp(110px,28vmin,140px)
+ --safeL:env(safe-area-inset-left,0px);--safeR:env(safe-area-inset-right,0px);
+ --safeT:env(safe-area-inset-top,0px);--safeB:env(safe-area-inset-bottom,0px);
+ --lt:calc(var(--safeL) + clamp(14px,var(--viewW) * .03,36px));
+ --rt:calc(var(--safeR) + clamp(14px,var(--viewW) * .03,36px));
+ --tp:calc(var(--safeT) + clamp(10px,var(--viewH) * .02,20px));
+ --bt:calc(var(--safeB) + 9px);
+ --row:calc(var(--bt) + 13px);
+ --joy:clamp(96px,var(--viewW) * .127,146px)
+}
+.touchMode.turned{
+ --safeL:env(safe-area-inset-top,0px);--safeR:env(safe-area-inset-bottom,0px);
+ --safeT:env(safe-area-inset-right,0px);--safeB:env(safe-area-inset-left,0px)
 }
 .touchMode #tips,.touchMode #guide{display:none}
 .touchMode #toolbox{gap:5px;right:var(--rt);top:var(--tp)}
 .touchMode #toolbox button{width:44px;height:44px}
-.touchMode #intro{padding:var(--tp) var(--rt) calc(var(--bt) + 4vh) var(--lt)}
+.touchMode #intro{padding:var(--tp) var(--rt) calc(var(--bt) + var(--viewH) * .04) var(--lt)}
+.touchMode #brand{margin-bottom:calc(var(--viewH) * .011)}
+.touchMode .eyebrow{margin-bottom:calc(var(--viewH) * .015)}
 .touchMode #mobileTips{display:block;line-height:1.85;font-size:13px;letter-spacing:.07em;color:#fffaf2;margin:15px 0 0;text-align:right;text-shadow:0 1px 5px #000}
 .touchMode #enter{min-height:50px;padding:9px 0 8px}
 .touchMode #goal{left:var(--lt);top:var(--tp);padding:1px 12px;border-left-width:2px}
@@ -115,7 +133,7 @@ body{touch-action:manipulation}
 .touchMode #swatches button:after{left:17px;top:14px;width:9px;height:3px}
 .touchMode #current{font:18px var(--brush);margin-left:12px;white-space:nowrap}
 .touchMode #current span{display:none}
-.touchMode #verse{top:27%;bottom:auto;width:88vw;font-size:clamp(18px,4vmin,28px);padding:12px 0}
+.touchMode #verse{top:27%;bottom:auto;width:88%;font-size:clamp(18px,4vmin,28px);padding:12px 0}
 .touchMode #hint{bottom:var(--bt);padding:9px 14px;background:#10192788;border-radius:24px;white-space:nowrap;font-size:13px}
 .touchMode #menu{padding:calc(var(--tp) + 56px) var(--rt) calc(var(--bt) + 12px) var(--lt);overflow-y:auto;touch-action:pan-y;justify-content:safe center;overscroll-behavior:contain;background:linear-gradient(110deg,#101c28ee,#101c2888)}
 .touchMode #menu h2{font-size:clamp(28px,7vmin,39px);margin-bottom:10px}
@@ -124,17 +142,9 @@ body{touch-action:manipulation}
 .touchMode #buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 15px;max-width:450px}
 .touchMode #buttons #resume{grid-column:1/-1}
 .touchMode #buttons button{min-height:46px;font-size:15px;letter-spacing:.03em;padding:5px}
-.touchMode #status{letter-spacing:.075em;text-align:center;max-width:85vw}
-@media(max-width:740px){.touchMode #current{display:none}}
-@media(orientation:portrait),(max-width:620px){
- .touchMode{--row:calc(var(--bt) + clamp(60px,9vh,106px))}
- .touchMode #touch #jump{right:calc(var(--rt) + 5px);bottom:calc(var(--row) + 103px)}
- .touchMode #intro{padding-bottom:calc(var(--bt) + 5vh)}
- .touchMode #letter{margin-right:1vw}
- .touchMode #verse{top:25%}
-}
-@media(orientation:landscape){
- .touchMode #brand{font-size:clamp(42px,14vh,90px)}
+.touchMode #status{letter-spacing:.075em;text-align:center;max-width:85%}
+.touchMode.narrowHUD #current{display:none}
+ .touchMode #brand{font-size:clamp(42px,var(--viewH) * .14,90px)}
  .touchMode #mobileTips{margin-top:10px;line-height:1.65}
  .touchMode #menu{display:grid;grid-template-columns:1fr minmax(208px,40%);align-content:safe center;grid-template-rows:auto auto auto;gap:4px 24px;padding-top:calc(var(--tp) + 49px)}
  .touchMode #poem{grid-column:1;font-size:15px;line-height:1.5}
@@ -142,12 +152,7 @@ body{touch-action:manipulation}
  .touchMode #buttons{grid-column:2;grid-row:1/4;align-self:center;gap:5px 12px}
  .touchMode #buttons button{font-size:14px}
  .touchMode #controls{grid-column:1;margin:4px 0 0;line-height:1.6;font-size:12px}
-}
-@media(orientation:landscape) and (max-width:620px){
- .touchMode #touch #jump{right:calc(var(--rt) + 89px);bottom:calc(var(--row) + 35px)}
- .touchMode #mobileTips{font-size:12px}
-}
-@media(max-width:370px){.touchMode #place{font-size:16px;gap:5px}.touchMode #goal p{max-width:123px}.touchMode #toolbox{gap:1px}}
+.touchMode.compactHUD #mobileTips{font-size:12px}
 .touchMode #stickzone{position:absolute;inset:33% 57% 0 0;pointer-events:auto;touch-action:none}
 #stick{background:radial-gradient(circle,#09172e40 10%,#061e3755 53%,#09162999 54% 69%,#d3e6f9a8 70%);border:1.5px solid #e6f6ffc4;box-shadow:inset 0 1px 6px #85c8ff6b,0 4px 12px #04152c70;opacity:.87}
 #stick b{inset:27%;background:radial-gradient(circle at 40% 25%,#f8fcff,#bbd4e7 56%,#7ba4c9);border:2px solid #effaff;box-shadow:0 2px 7px #061b387d,0 0 0 2px #14324f77;will-change:transform}
@@ -165,25 +170,17 @@ body{touch-action:manipulation}
 .touchMode #touch #fire svg{transform:translateY(-6px);stroke-width:1.7;color:#ffe7ac}
 #fire span{position:absolute;bottom:6%;font:600 13px/1.5 "Microsoft YaHei",sans-serif;color:#fff4d4}
 .touchMode #touch button:active,.touchMode #touch #fire.pressed,.touchMode #touch #scope[aria-pressed=true]{background:#0c4c71cc;border-color:#fffbd5;box-shadow:0 0 0 2px #ffda56aa,0 0 16px #ffe29299}
-@media(orientation:landscape) and (min-width:621px){
- .touchMode{--joy:clamp(96px,12.7vw,146px);--row:calc(var(--bt) + 13px)}
- .touchMode #stick{left:calc(var(--lt) + 11px)}
- .touchMode #touch #jump,.touchMode #touch #scope{left:calc(var(--lt) + var(--joy) + 28px)}
- .touchMode #ink{left:55%}
-}
-@media(orientation:portrait),(max-width:620px){
- .touchMode #stickzone{top:48%;right:52%}
- .touchMode #touch #fire{bottom:calc(var(--row) + 3px)}
- .touchMode #touch #jump{left:calc(var(--lt) + var(--joy) - 8px);bottom:calc(var(--row) + var(--joy) + 2px)}
- .touchMode #touch #scope{left:auto;right:calc(var(--rt) + 2px);bottom:calc(var(--row) + 101px)}
-}
-@media(orientation:landscape) and (max-width:620px){
- .touchMode{--joy:94px;--row:calc(var(--bt) + 52px)}
- .touchMode #touch #jump,.touchMode #touch #scope{left:calc(var(--lt) + var(--joy) + 10px);width:48px;height:48px;bottom:var(--row)}
- .touchMode #touch #scope{bottom:calc(var(--row) + 54px)}
-}
+.touchMode #stick{left:calc(var(--lt) + 11px)}
+.touchMode #touch #jump,.touchMode #touch #scope{left:calc(var(--lt) + var(--joy) + 28px)}
+.touchMode #ink{left:55%}
+.touchMode.compactHUD{--joy:94px;--row:calc(var(--bt) + 52px)}
+.touchMode.compactHUD #ink{left:50%}
+.touchMode.compactHUD #stick{left:var(--lt)}
+.touchMode.compactHUD #touch #jump,.touchMode.compactHUD #touch #scope{left:calc(var(--lt) + var(--joy) + 10px);width:48px;height:48px;bottom:var(--row)}
+.touchMode.compactHUD #touch #scope{bottom:calc(var(--row) + 54px)}
 </style></head>
 <body>
+<div id="stage">
 <canvas id="screen" tabindex="-1" aria-label="风过龙兴第三人称校园游戏"></canvas>
 <div id="vignette"></div>
 <div id="overlay">
@@ -193,7 +190,7 @@ body{touch-action:manipulation}
    <div class="eyebrow">淮北 · 校园颜料诗</div>
    <h1 id="brand">风过龙兴<span class="seal">九月</span></h1>
    <button id="enter">开始游戏<svg viewBox="0 0 48 20"><path d="M2 11H45L34 3M45 11l-6 5"/></svg></button>
-   <p id="mobileTips">推荐横屏 · 左手摇杆移动，右手滑动瞄准<br>双箭头跳跃，按住发射连射，点色块换色</p>
+   <p id="mobileTips">左手摇杆移动，右手滑动瞄准<br>双箭头跳跃，按住发射连射，点色块换色</p>
   </div>
  </div>
  <div id="gameUI" hidden>
@@ -216,6 +213,7 @@ body{touch-action:manipulation}
   <div id="buttons"><button id="resume">继续游戏</button><button id="map">俯瞰校园</button><button id="photo">取景拍照</button><button id="detail">画质 · 高</button><button id="reset">回到校门</button></div>
  </div>
  <div id="toolbox">
+  <button id="graphics" title="切换画质" aria-label="切换画质">高清</button>
   <button id="sound" title="声音" aria-label="声音"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="wave" d="M16 8q4 4 0 8m3-11q6 7 0 14"/></svg></button>
   <button id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
   <button id="pause" title="暂停与操作说明" aria-label="暂停" hidden><svg viewBox="0 0 24 24"><path stroke-width="3.4" d="M8 5v14m8-14v14"/></svg></button>
@@ -225,8 +223,25 @@ body{touch-action:manipulation}
  <div id="hint" hidden>单击保存照片 · Esc 返回</div>
 </div>
 <div id="wait"><h1>风过龙兴</h1><div id="bar"></div><small id="status">正在载入校园</small></div>
+</div>
 <script>
 window.addEventListener('error',e=>{document.getElementById('status').textContent='载入失败 · '+e.message})
+// Size the loading screen before the self-contained engine has been parsed.
+document.body.classList.toggle('touchMode',matchMedia('(pointer:coarse)').matches||
+ matchMedia('(any-pointer:coarse) and (max-width:1100px)').matches||
+ (navigator.maxTouchPoints>0&&/Android|iPhone|iPad|iPod|Mobile|MicroMessenger/i.test(navigator.userAgent)));
+function viewSize(){
+ const body=document.body,mobile=body.classList.contains('touchMode'),vv=window.visualViewport;
+ const live=mobile&&vv&&vv.width>0&&vv.height>0&&Math.abs(vv.scale-1)<.02&&
+  ((vv.width<vv.height)===(innerWidth<innerHeight));
+ const width=Math.round(live?vv.width:innerWidth),height=Math.round(live?vv.height:innerHeight);
+ const turned=mobile&&height>width,w=turned?height:width,h=turned?width:height;
+ body.classList.toggle('turned',turned);body.classList.toggle('compactHUD',w<=620);
+ body.classList.toggle('narrowHUD',w<=740);
+ body.style.setProperty('--viewW',w+'px');body.style.setProperty('--viewH',h+'px');
+ return {w,h}
+}
+viewSize();
 </script>
 <script>/*
 The MIT License
@@ -389,7 +404,10 @@ function makeFlora(THREE, scene, renderer) {
     [wood,leaves]=groups.get(id);
   }
   function point(b,p,n,color,light,u,v) {
-    b.p.push(p.x,p.y,p.z);b.n.push(n.x,n.y,n.z);b.uv.push(u,v);
+    b.p.push(p.x,p.y,p.z);
+    b.n.push(Math.round(n.x*32767),Math.round(n.y*32767),Math.round(n.z*32767));
+    if(b===leaves)b.uv.push(Math.round(u*65535),Math.round(v*65535));
+    else b.uv.push(u,v);
     b.c.push(color.r*light,color.g*light,color.b*light);
   }
   function quad(b,j,k) {b.idx.push(j,j+1,k,j+1,k+1,k);}
@@ -543,13 +561,19 @@ function makeFlora(THREE, scene, renderer) {
   function add(b,m) {
     if(!b.idx.length)return;
     const geo=new T.BufferGeometry();
-    for(const [key,data,sz] of [['position',b.p,3],['color',b.c,3],['normal',b.n,3],['uv',b.uv,2]])
-      geo.setAttribute(key,new T.Float32BufferAttribute(data,sz));
+    // Full-precision positions and HDR colours. Normalised UVs only for the
+    // one-page leaf atlas, as bark texture coordinates repeat beyond [0,1].
+    geo.setAttribute('position',new T.Float32BufferAttribute(b.p,3));
+    geo.setAttribute('color',new T.Float32BufferAttribute(b.c,3));
+    geo.setAttribute('normal',new T.Int16BufferAttribute(b.n,3,true));
+    geo.setAttribute('uv',m===leafMat?new T.Uint16BufferAttribute(b.uv,2,true):new T.Float32BufferAttribute(b.uv,2));
     geo.setIndex(b.idx);geo.computeBoundingSphere();
     const mesh=new T.Mesh(geo,m);
     mesh.name=m===leafMat?'Foliage':m===trunkMat?'Wood':'Tree contact';
     mesh.castShadow=mesh.receiveShadow=m!==contactMat;
-    if(m===leafMat)mesh.customDepthMaterial=depthMat;
+    // Opaque classrooms and walls can occlude large numbers of distant leaves.
+    if(m===leafMat){mesh.customDepthMaterial=depthMat;mesh.renderOrder=2;}
+    if(m===trunkMat)mesh.renderOrder=1;
     mesh.matrixAutoUpdate=false;scene.add(mesh);
   }
   function finish() {
@@ -1234,9 +1258,10 @@ function makeField(THREE,scene,renderer,solid) {
     float along=live*step(0.,P.x)*step(abs(P.y),33.15);
     float finish=paintLine(around-.78+rough,.041)*nearBend;
     float shortRace=paintLine(P.y+29.+rough,.041)*along;
-    float n1=number(vec2(.5+(lane-index-.5)*1.27,.5+(around+.42)/1.24),index)*nearBend;
-    float n2=number(vec2(.5+(lane-index-.5)*1.27,.5+(P.y+30.10)/1.24),index)*along;
-    paint=max(paint,max(max(finish,shortRace),max(n1,n2)));
+    // The straight and the bend never share a pixel. Sample the numeral atlas once.
+    float numberY=mix(P.y+30.10,around+.42,nearBend);
+    float numeral=number(vec2(.5+(lane-index-.5)*1.27,.5+numberY/1.24),index)*max(nearBend,along);
+    paint=max(paint,max(max(finish,shortRace),numeral));
     float side=live*step(abs(P.y),33.15);
     float mark=paintLine(mod(P.y+4.,10.)-5.+rough,.032)*side*step(abs(stripe),.16);
     float dash=paintLine(P.y+16.-index*3.46+rough,.043)*along;
@@ -1309,6 +1334,9 @@ function makeField(THREE,scene,renderer,solid) {
     };
     const m=new T.Mesh(new T.PlaneGeometry(w,d),mat);m.name=title;
     m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);
+    // Populate depth before the underlying full-site pavement and track are shaded.
+    m.renderOrder=fibre?-2:-1;
+    m.updateMatrix();m.matrixAutoUpdate=false;
   }
   surface('Running track',track,0,.012,-62,44,116,false);
   surface('Football turf',soccer,0,.035,-59,33,76,true);
@@ -2045,15 +2073,24 @@ function getEnvironment(){
  sun=new T.DirectionalLight(0xffd095,4.45);scene.add(sun,sun.target);
  sun.castShadow=true;
  Object.assign(sun.shadow.camera,{left:-42,right:42,top:37,bottom:-37,near:.5,far:220});sun.shadow.camera.updateProjectionMatrix();
- const dim=min(renderer.capabilities.maxTextureSize,touchUI?1536:3072);
- sun.shadow.mapSize.set(dim,dim);sun.shadow.bias=touchUI?-.00027:-.00012;sun.shadow.normalBias=touchUI?.046:.024;sun.shadow.radius=2;
+ sun.shadow.radius=2;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  if(touchUI)renderer.shadowMap.autoUpdate=false;
 }
 let lastShade=-1,latestSpan=0;
+function tuneShadows(){
+ const shadow=sun.shadow;
+ const size=min(renderer.capabilities.maxTextureSize,(touchUI?[1280,1792,2304,3072]:[1536,2048,3072,4096])[quality]);
+ if(shadow.mapSize.width!==size){
+  if(shadow.map){shadow.map.dispose();shadow.map=null}
+  shadow.mapSize.set(size,size);
+  shadow.bias=-.365/size;shadow.normalBias=70/size;
+  renderer.shadowMap.needsUpdate=true;lastShade=-1;
+ }
+}
 function shadows(p,wide=false){
  if(!renderer.shadowMap.autoUpdate){
-  const now=performance.now(),wait=wide?600:mode!=='play'?190:quality===0?116:65;
+  const now=performance.now(),wait=wide?600:mode!=='play'?150:[112,72,48,32][quality];
   if(latestSpan===wide&&lastShade>=0&&now-lastShade<wait)return;
   renderer.shadowMap.needsUpdate=true;lastShade=now;latestSpan=wide
  }
@@ -2626,6 +2663,9 @@ function clearPaint(){
 
 let target,film,planeCam,screenMaterial;
 function initFilm(){
+ // Let mobile tile renderers resolve coverage directly to the native antialiased framebuffer.
+ // This avoids an extra HDR color/depth pair and a full-screen gather at phone resolution.
+ if(touchUI)return;
  if(!renderer.capabilities.isWebGL2||!renderer.extensions.has('EXT_color_buffer_float'))return;
  film=new T.Scene;planeCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
  screenMaterial=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{source:{value:null},zmap:{value:null},pix:{value:new T.Vector2()},phase:{value:0},clipNear:{value:.075}},
@@ -2666,6 +2706,7 @@ function initFilm(){
 }
 function updateFilm(w,h,r){
  if(!film)return;
+ if(target&&target.width===Math.floor(w*r)&&target.height===Math.floor(h*r)&&target.samples===(quality>1?2:0)&&quality>0)return;
  if(target)target.dispose();target=null;
  if(quality===0)return;
  const sx=Math.floor(w*r),sy=Math.floor(h*r);
@@ -2682,9 +2723,56 @@ function drawFilm(){
 
 const $=id=>document.getElementById(id),view=$('screen'),fx=makeFX();
 const coarse=matchMedia('(pointer:coarse)').matches;
-let touchUI=coarse||matchMedia('(any-pointer:coarse) and (max-width:1100px)').matches;
-document.body.classList.toggle('touchMode',touchUI);
-const canFull=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);
+let touchUI=document.body.classList.contains('touchMode');
+const docRoot=document.documentElement,fullRequest=docRoot.requestFullscreen||docRoot.webkitRequestFullscreen;
+const fullExit=document.exitFullscreen||document.webkitExitFullscreen;
+const canFull=!!(fullRequest&&fullExit&&(document.fullscreenEnabled??document.webkitFullscreenEnabled??true));
+const inFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+let transitionEnd=0,resizeFrame=0,layoutTimer=0;
+function refreshLayout(){
+ if(resizeFrame)return;
+ resizeFrame=requestAnimationFrame(()=>{
+  resizeFrame=0;
+  const wasTurned=document.body.classList.contains('turned');
+  resize();
+  if(wasTurned!==document.body.classList.contains('turned'))releaseTouches()
+ })
+}
+function settleLayout(){
+ refreshLayout();clearTimeout(layoutTimer);layoutTimer=setTimeout(refreshLayout,260)
+}
+async function expandView(){
+ if(touchUI)transitionEnd=performance.now()+1700;
+ if(canFull&&!inFull()){
+  try{await fullRequest.call(docRoot)}catch{}
+ }
+ if(touchUI){
+  try{
+   if(window.screen.orientation?.lock)await window.screen.orientation.lock('landscape');
+   else if(window.screen.webkitLockOrientation)window.screen.webkitLockOrientation('landscape')
+  }catch{}
+ }
+ settleLayout()
+}
+async function toggleFull(){
+ if(!inFull()){expandView();return}
+ if(touchUI){
+  transitionEnd=performance.now()+1400;
+  try{window.screen.orientation?.unlock?.()}catch{}
+ }
+ try{await fullExit.call(document)}catch{}
+ settleLayout()
+}
+// Invert the stage's clockwise quarter-turn for every captured pointer, including
+// movement outside a button and the draggable joystick's bounding rectangles.
+function localPointer(e){
+ return document.body.classList.contains('turned')?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY}
+}
+function localRect(element){
+ const r=element.getBoundingClientRect();
+ return document.body.classList.contains('turned')?
+  {left:r.top,right:r.bottom,top:innerWidth-r.right,bottom:innerWidth-r.left,width:r.height,height:r.width}:r
+}
 $('full').hidden=!canFull;
 let joyId=null,fireFinger=null,tapQueued=false;
 function releaseStick(){
@@ -2694,7 +2782,7 @@ function releaseStick(){
 function releaseFire(){fireFinger=null;shooting=false;$('fire').classList.remove('pressed')}
 function releaseTouches(){releaseStick();releaseFire();looking=null;tapQueued=false}
 document.addEventListener('pointerdown',e=>{
- if(!touchUI&&e.pointerType==='touch'){touchUI=true;document.body.classList.add('touchMode')}
+ if(!touchUI&&e.pointerType==='touch'){touchUI=true;document.body.classList.add('touchMode');refreshLayout()}
 },true);
 let mode='intro',soundOn=true,t=0,lastTime=0,playTime=0,dtAvg=16,frames=0,auto=true;
 let yaw=0,pitch=0,high=0,vY=0,bob=0,gateOpenness=0,gateTriggered=false,shooting=false,zoom=false,focus=0,sway=0,wonAt=-1;
@@ -2739,6 +2827,7 @@ function capture(){
 }
 function begin(lock=true){
  if(!window.ready)return;
+ if(touchUI&&mode==='intro'&&lock)expandView();
  fx.enable(soundOn);display('play');if(lock&&!touchUI)capture();
 }
 function restart(){
@@ -2755,8 +2844,16 @@ $('reset').onclick=()=>{if(found+decalList.length>0&&$('reset').textContent==='�
 $('sound').onclick=()=>{
  soundOn=!soundOn;fx.enable(soundOn);$('wave').setAttribute('d',soundOn?'M16 8q4 4 0 8m3-11q6 7 0 14':'M16 9l6 6m0-6-6 6')
 };
-$('full').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch{}};
-$('detail').onclick=()=>{auto=false;quality=(quality+1)%3;resize()};
+$('full').onclick=toggleFull;
+const detailLevels=['流畅','均衡','高清','超清'];
+const prefKey='lx-render-scale-v2';
+function nextDetail(){
+ auto=false;quality=(quality+1)%detailLevels.length;
+ try{localStorage.setItem(prefKey,String(quality))}catch{}
+ resize()
+}
+$('detail').onclick=nextDetail;
+$('graphics').onclick=nextDetail;
 $('save').onclick=save;
 function save(){
  render();let link=document.createElement('a');link.href=view.toDataURL('image/png');link.download='风过龙兴-'+Date.now()+'.png';link.click()
@@ -2782,9 +2879,23 @@ window.addEventListener('keyup',e=>delete keys[e.code]);
 document.addEventListener('pointerlockchange',()=>{
  if(!document.pointerLockElement&&mode==='play')display('pause');
 });
-window.addEventListener('blur',()=>{if(mode==='play')display('pause');keys={};shooting=false;zoom=false});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')display('pause')});
-window.addEventListener('orientationchange',releaseTouches);
+window.addEventListener('blur',()=>{
+ if(touchUI&&performance.now()<transitionEnd)return;
+ if(mode==='play')display('pause');keys={};releaseTouches();zoom=false
+});
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden){settleLayout();return}
+ if(mode!=='play')return;
+ const delay=transitionEnd-performance.now();
+ if(touchUI&&delay>0)setTimeout(()=>{if(document.hidden&&mode==='play')display('pause')},delay+20);
+ else display('pause')
+});
+window.addEventListener('orientationchange',()=>{releaseTouches();settleLayout()});
+window.screen.orientation?.addEventListener?.('change',settleLayout);
+document.addEventListener('fullscreenchange',settleLayout);
+document.addEventListener('webkitfullscreenchange',settleLayout);
+window.visualViewport?.addEventListener('resize',refreshLayout);
+window.addEventListener('pageshow',settleLayout);
 view.oncontextmenu=e=>e.preventDefault();
 function aim(dx,dy,touch=false){
  if(mode!=='play'&&mode!=='photo')return;
@@ -2795,17 +2906,21 @@ function tapFire(){
  if(mode!=='play'||!window.ready)return;
  if(shotClock<=0){shoot();tapQueued=false}else tapQueued=true
 }
-function finger(e){return {id:e.pointerId,x:e.clientX,y:e.clientY,drag:0,touch:e.pointerType==='touch'}}
+function finger(e){return {id:e.pointerId,...localPointer(e),drag:0,touch:e.pointerType==='touch'}}
 function dragAim(p,e){
- const dx=e.clientX-p.x,dy=e.clientY-p.y;
- p.drag+=Math.hypot(dx,dy);p.x=e.clientX;p.y=e.clientY;
+ const {x,y}=localPointer(e),dx=x-p.x,dy=y-p.y;
+ p.drag+=Math.hypot(dx,dy);p.x=x;p.y=y;
  if(!p.touch||p.drag>3)aim(dx,dy,p.touch)
 }
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===view&&mode==='play')aim(e.movementX,e.movementY)});
 view.onpointerdown=e=>{
  if(!window.ready)return;
  const touch=e.pointerType==='touch';
- if(mode==='intro'){begin(!touch);if(!touch)return}
+ if(mode==='intro'){
+  begin(!touch);if(!touch)return;
+  // Mobile browsers accept fullscreen activation on touch release.
+  view.addEventListener('pointerup',expandView,{once:true})
+ }
  if(mode!=='play'&&mode!=='photo'&&mode!=='map')return;
  if(touch){e.preventDefault();if(looking)return}
  looking=finger(e);
@@ -2835,7 +2950,7 @@ window.addEventListener('pointercancel',cancelTouch);
 window.addEventListener('lostpointercapture',cancelTouch);
 view.addEventListener('wheel',e=>{if(mode==='play'){pick(color+Math.sign(e.deltaY));e.preventDefault()}},{passive:false});
 function moveStick(e){
- const el=$('stick'),b=el.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;
+ const el=$('stick'),b=localRect(el),p=localPointer(e),x=p.x-b.left-b.width/2,y=p.y-b.top-b.height/2;
  const radius=b.width*.335,len=Math.hypot(x,y),dist=min(1,len/radius),factor=clamp((dist-.12)/.88,0,1)/max(len,.001);
  stick=[abs(x*factor)<.12?0:x*factor,abs(y*factor)<.15?0:-y*factor];
  el.firstChild.style.transform='translate('+x*dist*radius/max(len,.001)+'px,'+y*dist*radius/max(len,.001)+'px)'
@@ -2843,11 +2958,11 @@ function moveStick(e){
 $('stickzone').onpointerdown=e=>{
  e.preventDefault();if(joyId!==null||mode!=='play')return;
  joyId=e.pointerId;e.currentTarget.setPointerCapture(joyId);
- const pad=$('stick'),r=pad.getBoundingClientRect(),z=e.currentTarget.getBoundingClientRect();
- const x=e.clientX-r.left-r.width*.5,y=e.clientY-r.top-r.height*.5;
+ const pad=$('stick'),r=localRect(pad),z=localRect(e.currentTarget),p=localPointer(e);
+ const x=p.x-r.left-r.width*.5,y=p.y-r.top-r.height*.5;
  if(Math.hypot(x,y)>r.width*.59){
-  const cx=clamp(e.clientX-z.left,r.width*.5,z.width-r.width*.5);
-  const cy=clamp(z.bottom-e.clientY,r.height*.55,z.height-r.height*.51);
+  const cx=clamp(p.x-z.left,r.width*.5,z.width-r.width*.5);
+  const cy=clamp(z.bottom-p.y,r.height*.55,z.height-r.height*.51);
   pad.style.left=(cx-r.width*.5)+'px';pad.style.bottom=(cy-r.height*.5)+'px'
  }
  pad.classList.add('active');moveStick(e)
@@ -2930,12 +3045,16 @@ function guide(){
 }
 function resize(){
  if(!renderer)return;
- const w=innerWidth,h=innerHeight;
+ const {w,h}=viewSize();
  cam.aspect=w/h;cam.updateProjectionMatrix();
- const r=touchUI?min(devicePixelRatio,[1,1.35,1.7][quality],sqrt([510000,820000,1440000][quality]/(w*h)))
-  :min(devicePixelRatio,[.77,1,1.5][quality],sqrt([880000,1550000,3150000][quality]/(w*h)));
- renderer.setPixelRatio(r);renderer.setSize(w,h,false);
- $('detail').textContent='画质 · '+['流畅','标准','高'][quality];
+ const pixels=(touchUI?[770000,1500000,2560000,4150000]:[1050000,1900000,3150000,5200000])[quality];
+ const maxRatio=(touchUI?[1.27,1.85,2.55,3.6]:[.88,1.15,1.6,2.2])[quality];
+ const physical=quality===3?max(devicePixelRatio,1.44):devicePixelRatio;
+ const r=min(physical,maxRatio,sqrt(pixels/(w*h)),renderer.capabilities.maxTextureSize/max(w,h));
+ renderer.setDrawingBufferSize(w,h,r);
+ $('detail').textContent='画质 · '+detailLevels[quality];
+ if($('graphics'))$('graphics').textContent=detailLevels[quality];
+ tuneShadows();
  updateFilm(w,h,r)
 }
 function render(){
@@ -2959,9 +3078,9 @@ function loop(now){
  if((mode==='intro'||mode==='map'||mode==='pause'||mode==='won')&&elapsed<41)return;
  if(touchUI&&mode==='play'&&elapsed<15)return;
  lastTime=now;let dt=clamp(elapsed/1000,.001,.093);
- if(auto&&mode==='play'&&frames++>8){
-  dtAvg=lerp(dtAvg,elapsed,.095);
-  if(dtAvg>44&&quality>0){quality--;resize();dtAvg=16;frames=0}
+ if(!touchUI&&auto&&mode==='play'&&frames++>80){
+  dtAvg=lerp(dtAvg,min(95,elapsed),.035);
+  if(dtAvg>55&&quality>1){quality--;resize();dtAvg=16;frames=0}
  }
  if(mode!=='pause'&&mode!=='won'){
   t+=dt;for(let fn of animated)fn(t);flora.update(t);
@@ -2973,11 +3092,15 @@ function loop(now){
  }
  render()
 }
-window.addEventListener('resize',resize);
+window.addEventListener('resize',refreshLayout);
 async function boot(){
  renderer=new T.WebGLRenderer({canvas:view,powerPreference:'high-performance',antialias:true,preserveDrawingBuffer:!touchUI,alpha:false});
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.01;
- if(touchUI)quality=1;
+ if(touchUI)auto=false;
+ try{
+  const saved=localStorage.getItem(prefKey);
+  if(saved!==null&&/^[0-3]$/.test(saved)){quality=Number(saved);auto=false}
+ }catch{}
  getEnvironment();initFilm();resize();
  $('status').textContent='正在铺设跑道与球场';
  let maps=await Promise.all(PAVES.map(p=>new T.TextureLoader().loadAsync(p)));
